@@ -14,7 +14,7 @@
 <style>
 :root{
   --sky:#CFE6F2; --ice:#F4F9FC; --ink:#122B3A; --soft:#4A6473; --line:#C3D6E0;
-  --pine:#0E5A54; --pine-d:#0A433F; --red:#C8322B; --red-bg:#FCE9E7; --ok:#16794A; --ok-bg:#E2F4EA; --sun:#FFC53D;
+  --pine:#0E5A54; --pine-d:#0A433F; --red:#C8322B; --ok:#16794A; --sun:#FFC53D;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -31,11 +31,10 @@ h1:focus,h2:focus{outline:none}
 /* Тоо көрүнүшү */
 .scene{position:relative;background:var(--sky);overflow:hidden}
 .scene svg{display:block;width:100%;height:auto}
-.climber{transition:transform .9s cubic-bezier(.3,.8,.3,1)}
-.climber.hop .body{animation:hop .45s ease-in-out 2}
-.climber.slip .body{animation:slip .45s ease-in-out}
-@keyframes hop{50%{transform:translateY(-7px)}}
-@keyframes slip{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.climber{transition:transform 1.600s cubic-bezier(.4,0,.2,1)}
+.trail .climber{transition-duration:.5s}
+.climber.hop .body{animation:hop .4s ease-in-out 4}
+@keyframes hop{50%{transform:translateY(-6px)}}
 .step{fill:#fff;stroke:#122B3A;stroke-width:1;opacity:.75}
 .step.done{fill:var(--sun);opacity:1}
 
@@ -56,45 +55,49 @@ input:focus{border-color:var(--pine);outline:none}
 .btn:active{background:var(--pine-d)}
 .btn.alt{background:transparent;color:var(--pine)}
 .btn.alt:active{background:#DDECEB}
+.btn[disabled]{background:#DCE7ED;border-color:#DCE7ED;color:var(--soft);cursor:default}
 
-.hud{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;color:var(--soft);font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
-.hud b{color:var(--ink)}
-.opts{display:block;margin:0;padding:0;list-style:none}
+.hud{margin:0 0 10px;color:var(--soft);font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
+.opts{margin:0;padding:0;list-style:none}
 .opt{display:flex;align-items:center;width:100%;min-height:56px;padding:11px 14px;margin:0 0 10px;text-align:left;
   background:#fff;border:2px solid var(--line);border-radius:14px;line-height:1.3}
 .opt .k{flex:none;width:32px;height:32px;margin-right:12px;border-radius:50%;background:var(--sky);font-weight:700;line-height:32px;text-align:center}
 .opt .t{flex:1;min-width:0;overflow-wrap:break-word}
-.opt:not([disabled]):active{border-color:var(--pine);background:#EEF6F5}
-@media(hover:hover){.opt:not([disabled]):hover{border-color:var(--pine)}}
-.opt[disabled]{cursor:default;color:var(--ink);opacity:1}
-.opt.dim{color:var(--soft)}
-.opt.good{border-color:var(--ok);background:var(--ok-bg)}
-.opt.good .k{background:var(--ok);color:#fff}
-.opt.bad{border-color:var(--red);background:var(--red-bg)}
-.opt.bad .k{background:var(--red);color:#fff}
+@media(hover:hover){.opt:hover{border-color:var(--pine)}}
+.opt.on{border-color:var(--pine);background:#E4F0EF}
+.opt.on .k{background:var(--pine);color:#fff}
 
-.next{position:sticky;bottom:0;margin:0 -18px;padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:var(--ice)}
+.next{position:sticky;bottom:0;display:flex;margin:0 -18px;padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:var(--ice)}
 .next .btn{margin:0}
-.fb{font-weight:700;margin:0 0 8px}
-.fb.good{color:var(--ok)} .fb.bad{color:var(--red)}
+.next #backBtn{flex:none;width:auto;margin-right:10px}
 
 .score{font-size:64px;line-height:1;font-weight:800;margin:0 0 6px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .score small{font-size:30px;color:var(--soft);font-weight:700}
 .facts{margin:0 0 20px;padding:0;border-top:1px solid var(--line)}
 .facts div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
-.facts dt{color:var(--soft);margin-right:16px;flex:none} .facts dd{margin:0;font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
-h3{font-size:19px;margin:26px 0 4px}
+.facts dt{color:var(--soft);margin-right:16px} .facts dd{margin:0;font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
+.sent{font-weight:600}
+.sent.yes{color:var(--ok)} .sent.no{color:var(--red)}
+#topics dd{flex:none;white-space:nowrap}
+h3{font-size:19px;margin:26px 0 8px}
 .rev{padding:14px 0;border-bottom:1px solid var(--line)}
 .rev p{margin:0 0 6px} .rev .q{font-weight:600}
 .rev .no{color:var(--red)} .rev .yes{color:var(--ok)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.climber{transition:none}.climber .body{animation:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="scene">
+  <div class="scene" id="mount">
     <svg viewBox="0 -20 360 164" aria-hidden="true" focusable="false">
+      <defs>
+        <g id="man">
+          <path d="M-5 0v-5M5 0v-5" stroke="#122B3A" stroke-width="3" stroke-linecap="round"/>
+          <path d="M-7-4c0-9 2-13 7-13s7 4 7 13z" fill="#C8322B"/>
+          <circle cy="-20" r="5" fill="#F0C49A"/>
+          <path d="M-7-22c1-1 3-2 3-4l2-9h4l2 9c0 2 2 3 3 4z" fill="#fff" stroke="#122B3A" stroke-width="1.200" stroke-linejoin="round"/>
+        </g>
+      </defs>
       <circle cx="52" cy="34" r="15" fill="#FFC53D"/>
       <path d="M0 96 46 62l34 22 48-44 40 34 46-30 60 46 46-26 40 30v60H0z" fill="#A9CCDD"/>
       <path d="M60 150 150 92l34-8 46-34 58-32 34 52 38 34v46z" fill="#2F7F86"/>
@@ -103,50 +106,56 @@ h3{font-size:19px;margin:26px 0 4px}
       <path d="M288 19V3" stroke="#122B3A" stroke-width="2"/>
       <path d="M289 3h15l-4 4.500 4 4.500h-15z" fill="#C8322B"/>
       <g id="steps"></g>
-      <g class="climber" id="climber" style="transform:translate(24px,128px)">
-        <g class="body">
-          <path d="M-5 0v-5M5 0v-5" stroke="#122B3A" stroke-width="3" stroke-linecap="round"/>
-          <path d="M-7-4c0-9 2-13 7-13s7 4 7 13z" fill="#C8322B"/>
-          <circle cy="-20" r="5" fill="#F0C49A"/>
-          <path d="M-7-22c1-1 3-2 3-4l2-9h4l2 9c0 2 2 3 3 4z" fill="#fff" stroke="#122B3A" stroke-width="1.200" stroke-linejoin="round"/>
-        </g>
-      </g>
+      <g class="climber" id="climber" style="transform:translate(24px,128px)"><g class="body"><use href="#man" xlink:href="#man"/></g></g>
+    </svg>
+  </div>
+  <div class="scene trail" id="trail" hidden>
+    <svg viewBox="0 0 360 58" aria-hidden="true" focusable="false">
+      <path d="M270 50 322 8l38 26v24h-90z" fill="#2F7F86"/>
+      <path d="m303 23 19-15 16 11-8 5-7-4-7 7z" fill="#fff"/>
+      <path d="M0 47h360v11H0z" fill="#0E5A54"/>
+      <g id="marks"></g>
+      <g class="climber" id="walker" style="transform:translate(20px,47px)"><use href="#man" xlink:href="#man"/></g>
     </svg>
   </div>
 
   <main>
     <section id="start">
       <h1>Педагогика:<br>чокуга жол</h1>
-      <p class="lead">10 суроо бар. Ар бир туура жооп сизди Жеңиш чокусуна жакындатат.</p>
+      <p class="lead">4 тема, 10 суроо. Канча туура жооп берсеңиз, Жеңиш чокусуна ошончо жогору чыгасыз. Жыйынтык тесттин аягында көрүнөт.</p>
       <form id="form" novalidate>
         <label for="name">Аты-жөнүңүз</label>
         <input id="name" type="text" maxlength="60" autocomplete="name" autocapitalize="words" aria-describedby="nameErr">
         <p class="err" id="nameErr" role="alert" hidden>Аты-жөнүңүздү жазыңыз.</p>
         <label for="group">Тобуңуз (милдеттүү эмес)</label>
         <input id="group" type="text" maxlength="30" autocomplete="off">
+        <p class="lead" id="autoNote" hidden>Аты-жөнүңүз жана жыйынтыгыңыз тестти уюштуруучуга автоматтык түрдө жөнөтүлөт.</p>
         <button class="btn" type="submit">Баштоо</button>
       </form>
       <button class="btn alt" id="resume" type="button" hidden>Токтогон жерден улантуу</button>
     </section>
 
     <section id="quiz" hidden>
-      <div class="hud"><span id="pos"></span><span id="alt"></span></div>
+      <p class="hud" id="pos"></p>
       <h2 id="q" tabindex="-1"></h2>
       <ul class="opts" id="opts"></ul>
-      <div class="next" id="next" hidden>
-        <p class="fb" id="fb"></p>
+      <div class="next">
+        <button class="btn alt" id="backBtn" type="button">Артка</button>
         <button class="btn" id="nextBtn" type="button"></button>
       </div>
-      <p class="sr" id="live" aria-live="polite"></p>
     </section>
 
     <section id="end" hidden>
       <h1 id="endTitle" tabindex="-1"></h1>
-      <p class="score"><span id="endScore"></span><small>/10</small></p>
+      <p class="score"><span id="endScore"></span><small id="endTotal"></small></p>
       <p class="lead" id="endText"></p>
+      <p class="sent" id="sent" role="status" hidden></p>
+      <button class="btn" id="resend" type="button" hidden>Кайра жөнөтүү</button>
       <dl class="facts" id="facts"></dl>
+      <h3>Темалар боюнча</h3>
+      <dl class="facts" id="topics"></dl>
       <a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp аркылуу жөнөтүү</a>
-      <button class="btn alt" id="share" type="button">Жыйынтыкты көчүрүү</button>
+      <button class="btn alt" id="share" type="button"></button>
       <button class="btn alt" id="again" type="button">Кайра өтүү</button>
       <div id="review"></div>
     </section>
@@ -157,62 +166,74 @@ h3{font-size:19px;margin:26px 0 4px}
 (function () {
   'use strict';
 
-  // a — туура жооптун номери (0 = A, 1 = B, 2 = C, 3 = D)
+  // Жыйынтыктарды автоматтык жөнөтүү (Google Forms). null болсо, WhatsApp баскычы гана иштейт.
+  // Мисалы: { url: 'https://docs.google.com/forms/d/e/.../formResponse',
+  //           name: 'entry.1', group: 'entry.2', score: 'entry.3', details: 'entry.4' }
+  var FORM = null;
+
+  var TOPICS = [
+    'Билим берүүнү өнүктүрүүнүн заманбап тенденциялары',
+    'Билим берүүнүн заманбап технологиялык теориялык негизи',
+    'Педагогикалык адистик үчүн мамилелик тил табыша билүүчүлүк',
+    'Кызматташып окутуу технологиясы'
+  ];
+
+  // t — теманын номери. Биринчи вариант ар дайым туура: экранда варианттар аралашып чыгат.
   var QUESTIONS = [
-    { q: 'Билим берүүнү өнүктүрүүнүн заманбап тенденцияларынын негизги максаты кайсы?', a: 1, o: [
-      'Окуучуларга көп маалымат жаттатуу',
-      'Ар тараптуу өнүккөн, чыгармачыл жана өз алдынча ой жүгүрткөн инсанды калыптандыруу',
-      'Сабактардын санын көбөйтүү',
-      'Окуучуларды катуу көзөмөлдөө'] },
-    { q: 'Инклюзивдик билим берүү деген эмне?', a: 2, o: [
-      'Жөндөмдүү окуучуларды гана окутуу',
-      'Окуучуларды деңгээлине жараша бөлүү',
-      'Бардык балдарга тең билим алуу мүмкүнчүлүгүн түзүү',
-      'Алыстан билим берүү'] },
-    { q: 'Санариптик технологиялардын билим берүүдөгү негизги ролу кайсы?', a: 1, o: [
-      'Мугалимдин ордун толугу менен алмаштыруу',
-      'Билим алууну жеткиликтүү, кызыктуу жана натыйжалуу кылуу',
-      'Окуучулардын өз алдынча иштөөсүн токтотуу',
-      'Китептерди толугу менен жок кылуу'] },
-    { q: 'Педагогикалык технология деген эмне?', a: 2, o: [
-      'Окуучуларды жазалоо ыкмасы',
-      'Сабак өтүүнүн жөнөкөй планы',
-      'Билим берүү максатына жетүүгө багытталган ыкмалардын жана каражаттардын системасы',
-      'Окуу китептеринин жыйындысы'] },
-    { q: 'Компетенттүүлүккө негизделген окутуунун негизги максаты кайсы?', a: 1, o: [
-      'Билимди жаттоо',
-      'Алган билимди турмушта жана практикалык иште колдоно билүү',
-      'Көп тапшырма аткаруу',
-      'Жогорку баа алуу'] },
-    { q: 'Интерактивдүү окутуунун негизги өзгөчөлүгү эмнеде?', a: 1, o: [
-      'Мугалим гана сүйлөйт',
-      'Окуучулар сабакка активдүү катышып, бири-бири менен пикир алмашат',
-      'Окуучулар сабакта унчукпай отурушат',
-      'Окуучулар маалыматты жатташат'] },
-    { q: 'Педагогикалык баарлашууда эмпатия деген эмне?', a: 2, o: [
-      'Башкаларды сындоо',
-      'Өз оюн таңуулоо',
-      'Башка адамдын сезимин жана абалын түшүнө билүү',
-      'Окуучуларды көзөмөлдөө'] },
-    { q: 'Педагог үчүн мамилелик тил табыша билүүчүлүктүн мааниси эмнеде?', a: 1, o: [
-      'Окуучуларды баш ийдирүүдө',
-      'Окуучулар менен ишенимдүү байланыш түзүп, натыйжалуу баарлашууда',
-      'Тартип бузгандарды жазалоодо',
-      'Сабакты тез бүтүрүүдө'] },
-    { q: 'Педагогикалык конфликтти чечүүнүн эң туура жолу кайсы?', a: 2, o: [
-      'Кыйкыруу жана урушуу',
-      'Окуучуну күнөөлөө',
-      'Өз ара сүйлөшүү, түшүнүшүү жана компромисске келүү',
-      'Маселени көз жаздымда калтыруу'] },
-    { q: 'Кызматташып окутуу технологиясынын негизги максаты кайсы?', a: 1, o: [
-      'Окуучулардын өз алдынча гана иштөөсү',
-      'Окуучулардын биргелешип билим алуусун жана өз ара жардамдашуусун камсыз кылуу',
-      'Окуучуларды бири-бири менен атаандаштыруу',
-      'Мугалимдин гана активдүү иштөөсү'] }
+    { t: 0, q: '«Тескери класс» моделинде сабак убактысы негизинен эмнеге жумшалат?', o: [
+      'Практикага жана талкууга',
+      'Жаңы лекцияны угууга',
+      'Үй тапшырмасын текшерүүгө',
+      'Видеосабакты чогуу көрүүгө'] },
+    { t: 0, q: 'Калыптандыруучу баалоонун негизги милдети кайсы?', o: [
+      'Окуу процессин жүрүшүндө оңдоо',
+      'Чейректин аягында жыйынтык баа коюу',
+      'Окуучулардын рейтингин түзүү',
+      'Окуучуларды деңгээлге бөлүү'] },
+    { t: 1, q: 'Л. С. Выготскийдин «жакынкы өнүгүү зонасы» эмнени билдирет?', o: [
+      'Бала жардам менен аткара алган иштерди',
+      'Бала өз алдынча аткара алган иштерди',
+      'Бала такыр аткара албаган иштерди',
+      'Бала мурда толугу менен өздөштүргөн иштерди'] },
+    { t: 1, q: 'Программалап окутуунун негизин салган окумуштуу ким?', o: [
+      'Б. Ф. Скиннер',
+      'Ж. Пиаже',
+      'К. Роджерс',
+      'Л. С. Выготский'] },
+    { t: 1, q: 'Педагогикалык технологияны методикадан айырмалаган башкы белги кайсы?', o: [
+      'Натыйжанын кепилденген кайталанышы',
+      'Бир гана окуу предметине байланышы',
+      'Мугалимдин жеке чеберчилигине таянышы',
+      'Техникалык каражаттардын колдонулушу'] },
+    { t: 2, q: 'Кайсы сүйлөм «Мен-билдирүү» ыкмасына туура келет?', o: [
+      '«Сабак бөлүнгөндө мен тынчсызданам»',
+      '«Мен сенин жалкоо экениңди билип турам»',
+      '«Сен дайыма сабакты бөлө бересиң»',
+      '«Менин сабагымда эч ким сүйлөбөйт»'] },
+    { t: 2, q: 'Баарлашуунун перцептивдик жагы эмнени билдирет?', o: [
+      'Адамдардын бири-бирин кабылдашын',
+      'Адамдардын маалымат алмашышын',
+      'Адамдардын биргелешип аракеттенишин',
+      'Адамдардын эрежелерди сакташын'] },
+    { t: 2, q: 'Томас–Килменн модели боюнча эки тараптын тең кызыкчылыгын толук эске алган стратегия кайсы?', o: [
+      'Кызматташуу',
+      'Компромисс',
+      'Ыңгайлашуу',
+      'Атаандашуу'] },
+    { t: 3, q: '«Пазл» (Jigsaw) ыкмасында эксперттик топтун милдети кайсы?', o: [
+      'Бир эле бөлүмдү чогуу изилдөө',
+      'Башка топтордун ишине баа берүү',
+      'Даяр жоопторду таратып берүү',
+      'Мугалимдин ордуна баа коюу'] },
+    { t: 3, q: 'Кызматташып окутууда «оң өз ара көз карандылык» эмнени билдирет?', o: [
+      'Топтун ийгилиги ар бир мүчөгө байланыштуу',
+      'Топтун ийгилиги күчтүү окуучуга байланыштуу',
+      'Топтун ийгилиги мугалимдин баасына байланыштуу',
+      'Топтун ийгилиги башка топторго байланыштуу'] }
   ];
   var TOTAL = QUESTIONS.length;
   var PEAK = 7439; // Жеңиш чокусунун бийиктиги, м
-  var KEY = 'pedagogika-test-v1';
+  var KEY = 'pedagogika-test-v2';
   // Чокуга чыгуучу жолдун 11 чекити
   var PATH = [[24,128],[58,124],[92,126],[124,117],[150,104],[176,94],[200,80],[220,66],[240,52],[261,38],[278,24]];
 
@@ -235,40 +256,45 @@ h3{font-size:19px;margin:26px 0 4px}
     return a;
   }
 
-  var data = load(); // { name, group, tries, run: { order, opts, answers, start, end } }
-  var run = null;
+  // data: { name, group, tries, queue, run: { order, opts, answers, cur, start, end } }
+  // run.answers[суроонун номери] = тандалган варианттын номери
+  var data = load(), run = null;
 
-  function score() {
-    var s = 0;
-    for (var i = 0; i < run.answers.length; i++) if (run.answers[i] === QUESTIONS[run.order[i]].a) s++;
-    return s;
+  function score(topic) {
+    return QUESTIONS.filter(function (q, i) { return run.answers[i] === 0 && (topic == null || q.t === topic); }).length;
   }
   function height(s) { return Math.round(PEAK * s / TOTAL); }
 
-  var svgNS = 'http://www.w3.org/2000/svg';
-  PATH.forEach(function (p) {
-    var c = document.createElementNS(svgNS, 'circle');
-    c.setAttribute('cx', p[0]); c.setAttribute('cy', p[1]); c.setAttribute('r', 2.6);
-    c.setAttribute('class', 'step');
-    $('steps').appendChild(c);
-  });
-  function climb(s, move) {
-    var c = $('climber'), dots = $('steps').childNodes;
+  function dot(parent, x, y) {
+    var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 2.6); c.setAttribute('class', 'step');
+    $(parent).appendChild(c);
+  }
+  function walkX(i) { return 20 + i * 26; }
+  PATH.forEach(function (p, i) { dot('steps', p[0], p[1]); dot('marks', walkX(i), 52.5); });
+  function light(parent, n) {
+    var d = $(parent).childNodes;
+    for (var i = 0; i < d.length; i++) d[i].setAttribute('class', i <= n ? 'step done' : 'step');
+  }
+  function climb(s, hop) {
+    var c = $('climber');
     c.style.transform = 'translate(' + PATH[s][0] + 'px,' + PATH[s][1] + 'px)';
-    for (var i = 0; i < dots.length; i++) dots[i].setAttribute('class', i <= s ? 'step done' : 'step');
-    c.setAttribute('class', 'climber');
-    if (move) { c.getBoundingClientRect(); c.setAttribute('class', 'climber ' + move); }
+    c.setAttribute('class', hop ? 'climber hop' : 'climber');
+    light('steps', s);
   }
 
   function show(id) {
     ['start', 'quiz', 'end'].forEach(function (x) { $(x).hidden = x !== id; });
+    $('mount').hidden = id === 'quiz';
+    $('trail').hidden = id !== 'quiz';
     window.scrollTo(0, 0);
   }
   function focusOn(el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
 
   function begin() {
     data.tries = (data.tries || 0) + 1;
-    run = { order: shuffle(TOTAL), opts: QUESTIONS.map(function (q) { return shuffle(q.o.length); }), answers: [], start: Date.now(), end: 0 };
+    run = { order: shuffle(TOTAL), opts: QUESTIONS.map(function (q) { return shuffle(q.o.length); }),
+      answers: QUESTIONS.map(function () { return null; }), cur: 0, start: Date.now(), end: 0 };
     data.run = run;
     save();
     climb(0);
@@ -276,54 +302,49 @@ h3{font-size:19px;margin:26px 0 4px}
   }
 
   function ask() {
-    var i = run.answers.length, qi = run.order[i], item = QUESTIONS[qi];
+    var qi = run.order[run.cur], item = QUESTIONS[qi], list = $('opts');
     show('quiz');
-    text($('pos'), 'Суроо ' + (i + 1) + ' / ' + TOTAL);
-    text($('alt'), 'Бийиктик: ' + height(score()) + ' м');
+    text($('pos'), 'Суроо ' + (run.cur + 1) + ' / ' + TOTAL);
+    $('walker').style.transform = 'translate(' + walkX(run.cur) + 'px,47px)';
+    light('marks', run.cur);
     text($('q'), item.q);
-    text($('live'), '');
-    $('next').hidden = true;
-    var list = $('opts');
     list.innerHTML = '';
     run.opts[qi].forEach(function (oi, n) {
       var li = make('li'), b = make('button', 'opt');
       b.type = 'button';
-      b.setAttribute('data-o', oi);
+      b.setAttribute('data-n', n);
       b.appendChild(make('span', 'k', 'ABCD'.charAt(n)));
       b.appendChild(make('span', 't', item.o[oi]));
-      b.onclick = function () { answer(oi); };
+      b.onclick = function () { run.answers[qi] = oi; save(); mark(); };
       li.appendChild(b);
       list.appendChild(li);
     });
+    $('backBtn').hidden = run.cur === 0;
+    text($('nextBtn'), run.cur === TOTAL - 1 ? 'Тестти аяктоо' : 'Кийинки суроо');
+    mark();
     focusOn($('q'));
   }
 
-  function answer(oi) {
-    if (!$('next').hidden) return; // эки жолу басуудан коргоо
-    var item = QUESTIONS[run.order[run.answers.length]], good = oi === item.a;
-    run.answers.push(oi);
-    var last = run.answers.length === TOTAL;
-    if (last) run.end = Date.now();
-    save();
-    var bs = $('opts').querySelectorAll('.opt');
-    for (var i = 0; i < bs.length; i++) {
-      var o = Number(bs[i].getAttribute('data-o'));
-      bs[i].disabled = true;
-      bs[i].className = 'opt ' + (o === item.a ? 'good' : o === oi ? 'bad' : 'dim');
+  function mark() {
+    var qi = run.order[run.cur], bs = $('opts').querySelectorAll('.opt');
+    for (var n = 0; n < bs.length; n++) {
+      var on = run.opts[qi][n] === run.answers[qi];
+      bs[n].className = on ? 'opt on' : 'opt';
+      bs[n].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
-    var s = score();
-    text($('alt'), 'Бийиктик: ' + height(s) + ' м');
-    var msg = good ? 'Туура! Дагы бир кадам жогору.' : 'Туура эмес. Туура жооп жашыл менен белгиленди.';
-    text($('fb'), msg).className = 'fb ' + (good ? 'good' : 'bad');
-    text($('live'), good ? msg : 'Туура эмес. Туура жооп: ' + item.o[item.a]);
-    text($('nextBtn'), last ? 'Жыйынтыкты көрүү' : 'Кийинки суроо');
-    $('next').hidden = false;
-    climb(s, good ? 'hop' : 'slip');
-    focusOn($('nextBtn'));
-    // Кичине экранда туура жооп төмөнкү тилкенин астында калбасын
-    var hid = $('opts').querySelector('.good').getBoundingClientRect().bottom + 10 - $('next').getBoundingClientRect().top;
-    if (hid > 0) window.scrollBy(0, hid);
+    $('nextBtn').disabled = run.answers[qi] === null;
   }
+
+  $('nextBtn').onclick = function () {
+    if (run.cur < TOTAL - 1) { run.cur++; save(); ask(); return; }
+    if (!run.end) {
+      run.end = Date.now();
+      if (FORM) { data.queue = data.queue || []; data.queue.push(payload()); }
+      save();
+    }
+    finish();
+  };
+  $('backBtn').onclick = function () { if (run.cur > 0) { run.cur--; save(); ask(); } };
 
   function time() {
     var sec = Math.max(0, Math.round((run.end - run.start) / 1000)), m = Math.floor(sec / 60);
@@ -333,49 +354,96 @@ h3{font-size:19px;margin:26px 0 4px}
     var d = new Date(run.end), p = function (n) { return (n < 10 ? '0' : '') + n; };
     return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ', ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
+  function topicScore(i) {
+    return score(i) + '/' + QUESTIONS.filter(function (q) { return q.t === i; }).length;
+  }
+  function topicLines() { return TOPICS.map(function (t, i) { return (i + 1) + '-тема: ' + topicScore(i); }).join(', '); }
   function report() {
     return 'Педагогика боюнча тест\n' +
       'Аты-жөнү: ' + data.name + '\n' +
       (data.group ? 'Тобу: ' + data.group + '\n' : '') +
       'Жыйынтык: ' + score() + '/' + TOTAL + '\n' +
+      topicLines() + '\n' +
       'Убактысы: ' + time() + '\n' +
       'Аракет: ' + data.tries + '\n' +
       'Күнү: ' + date();
   }
 
-  function finish() {
-    var s = score();
-    show('end');
-    climb(s, s === TOTAL ? 'hop' : '');
-    text($('endTitle'), s === TOTAL ? 'Чокуга чыктыңыз!' : s >= 8 ? 'Абдан жакшы!' : s >= 5 ? 'Жаман эмес!' : 'Дагы бир аракет кылыңыз');
-    text($('endScore'), s);
-    text($('endText'), s === TOTAL ? 'Бардык жооптор туура. Сиз Жеңиш чокусундасыз: ' + PEAK + ' м.'
-      : 'Сиз ' + height(s) + ' м бийиктикке жеттиңиз. Чокуга чейин ' + (PEAK - height(s)) + ' м калды.');
-    var f = $('facts');
+  // Автоматтык жөнөтүү: интернет үзүлсө, жыйынтык кезекте сакталып, кийин кайра жөнөтүлөт
+  function payload() {
+    return { name: data.name, group: data.group || '-', score: score() + '/' + TOTAL,
+      details: topicLines() + '. Убактысы: ' + time() + '. Аракет: ' + data.tries + '. ' + date() };
+  }
+  var sending = false;
+  function flush() {
+    if (!FORM || sending || !data.queue || !data.queue.length) { status(); return; }
+    sending = true;
+    status();
+    var p = data.queue[0];
+    var body = ['name', 'group', 'score', 'details'].map(function (k) {
+      return encodeURIComponent(FORM[k]) + '=' + encodeURIComponent(p[k]);
+    }).join('&');
+    fetch(FORM.url, { method: 'POST', mode: 'no-cors', body: body,
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }).then(function () {
+      data.queue.shift();
+      save();
+      sending = false;
+      flush();
+    }, function () { sending = false; status(); });
+  }
+  function status() {
+    if (!FORM) return;
+    var left = !!(data.queue && data.queue.length);
+    $('sent').hidden = false;
+    $('resend').hidden = sending || !left;
+    $('sent').className = 'sent ' + (sending ? '' : left ? 'no' : 'yes');
+    text($('sent'), sending ? 'Жыйынтык жөнөтүлүүдө…' : left ? 'Жыйынтык жөнөтүлгөн жок. Интернетти текшериңиз.' : 'Жыйынтык жөнөтүлдү.');
+  }
+  $('resend').onclick = flush;
+  window.addEventListener('online', flush);
+
+  function rows(id, list) {
+    var f = $(id);
     f.innerHTML = '';
-    [['Аты-жөнү', data.name], ['Тобу', data.group], ['Убактысы', time()], ['Аракет', data.tries], ['Күнү', date()]].forEach(function (r) {
+    list.forEach(function (r) {
       if (!r[1]) return;
       var d = make('div');
       d.appendChild(make('dt', '', r[0]));
       d.appendChild(make('dd', '', r[1]));
       f.appendChild(d);
     });
+  }
+
+  function finish() {
+    var s = score();
+    show('end');
+    $('climber').getBoundingClientRect(); // чокуга чыгуу анимациясы башынан башталсын
+    climb(s, s === TOTAL);
+    text($('endTitle'), s === TOTAL ? 'Чокуга чыктыңыз!' : s >= 8 ? 'Абдан жакшы!' : s >= 5 ? 'Жаман эмес!' : 'Дагы бир аракет кылыңыз');
+    text($('endScore'), s);
+    text($('endTotal'), '/' + TOTAL);
+    text($('endText'), s === TOTAL ? 'Бардык жооптор туура. Сиз Жеңиш чокусундасыз: ' + PEAK + ' м.'
+      : 'Сиз ' + height(s) + ' м бийиктикке жеттиңиз. Чокуга чейин ' + (PEAK - height(s)) + ' м калды.');
+    rows('facts', [['Аты-жөнү', data.name], ['Тобу', data.group], ['Убактысы', time()], ['Аракет', data.tries], ['Күнү', date()]]);
+    rows('topics', TOPICS.map(function (t, i) { return [t, topicScore(i)]; }));
     $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(report());
+    $('wa').className = FORM ? 'btn alt' : 'btn';
     text($('share'), navigator.share ? 'Башка жол менен бөлүшүү' : 'Жыйынтыкты көчүрүү');
 
     var rv = $('review');
     rv.innerHTML = '';
     if (s < TOTAL) rv.appendChild(make('h3', '', 'Каталар менен иштөө'));
-    run.answers.forEach(function (oi, i) {
-      var item = QUESTIONS[run.order[i]];
-      if (oi === item.a) return;
+    run.order.forEach(function (qi) {
+      var item = QUESTIONS[qi], oi = run.answers[qi];
+      if (oi === 0) return;
       var d = make('div', 'rev');
       d.appendChild(make('p', 'q', item.q));
       d.appendChild(make('p', 'no', 'Сиздин жооп: ' + item.o[oi]));
-      d.appendChild(make('p', 'yes', 'Туура жооп: ' + item.o[item.a]));
+      d.appendChild(make('p', 'yes', 'Туура жооп: ' + item.o[0]));
       rv.appendChild(d);
     });
     focusOn($('endTitle'));
+    flush();
   }
 
   function copy() {
@@ -401,7 +469,6 @@ h3{font-size:19px;margin:26px 0 4px}
     data.group = $('group').value.replace(/\s+/g, ' ').trim();
     begin();
   };
-  $('nextBtn').onclick = function () { if (run.answers.length >= TOTAL) finish(); else ask(); };
   $('share').onclick = function () {
     if (!navigator.share) { copy(); return; }
     navigator.share({ text: report() }).catch(function (e) { if (!e || e.name !== 'AbortError') copy(); });
@@ -409,8 +476,7 @@ h3{font-size:19px;margin:26px 0 4px}
   $('again').onclick = begin;
   $('resume').onclick = function () {
     run = data.run;
-    climb(score());
-    if (run.answers.length >= TOTAL) finish(); else ask();
+    if (run.end) finish(); else ask();
   };
 
   // Баракча жаңырып кетсе, тест жоголбойт
@@ -418,9 +484,11 @@ h3{font-size:19px;margin:26px 0 4px}
   if (data.group) $('group').value = data.group;
   if (data.run && data.run.order && data.run.order.length === TOTAL && data.run.answers) {
     $('resume').hidden = false;
-    if (data.run.answers.length >= TOTAL) text($('resume'), 'Акыркы жыйынтыкты көрүү');
+    if (data.run.end) text($('resume'), 'Акыркы жыйынтыкты көрүү');
   }
+  $('autoNote').hidden = !FORM;
   climb(0);
+  flush();
 })();
 </script>
 </body>
