@@ -78,6 +78,14 @@ input:focus{border-color:var(--pine);outline:none}
 .facts dt{color:var(--soft);margin-right:16px} .facts dd{margin:0;font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
 .sent{font-weight:600}
 .sent.yes{color:var(--ok)} .sent.no{color:var(--red)}
+.board{margin:0 0 24px}
+.board h3{margin-top:0}
+.podium{display:flex;align-items:flex-end;margin:0 0 12px;padding:0;list-style:none}
+.podium li{flex:1 1 0;min-width:0;padding:0 2px;text-align:center}
+.podium .n{display:block;font-weight:700;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.podium .r{display:block;margin:3px 0 6px;color:var(--soft);font-size:14px;line-height:1.25;white-space:pre;font-variant-numeric:tabular-nums}
+.podium .b{display:block;padding-top:8px;border-radius:10px 10px 0 0;font-size:30px;line-height:1;font-weight:800;color:var(--ink)}
+.podium .p1 .b{height:104px;background:var(--sun)} .podium .p2 .b{height:76px;background:#C3D1DA} .podium .p3 .b{height:54px;background:#E0A06A}
 #topics dd{flex:none;white-space:nowrap}
 h3{font-size:19px;margin:26px 0 8px}
 .rev{padding:14px 0;border-bottom:1px solid var(--line)}
@@ -122,17 +130,28 @@ h3{font-size:19px;margin:26px 0 8px}
   <main>
     <section id="start">
       <h1>Педагогика:<br>чокуга жол</h1>
-      <p class="lead">4 тема, 10 суроо. Канча туура жооп берсеңиз, Жеңиш чокусуна ошончо жогору чыгасыз. Жыйынтык тесттин аягында көрүнөт.</p>
+      <p class="lead">4 тема, 10 суроо. Канча туура жооп берсеңиз, Жеңиш чокусуна ошончо жогору чыгасыз. Жыйынтык тесттин аягында көрүнөт. <b>Тестти бир гана жолу тапшырса болот.</b></p>
       <form id="form" novalidate>
         <label for="name">Аты-жөнүңүз</label>
         <input id="name" type="text" maxlength="60" autocomplete="name" autocapitalize="words" aria-describedby="nameErr">
         <p class="err" id="nameErr" role="alert" hidden>Аты-жөнүңүздү жазыңыз.</p>
         <label for="group">Тобуңуз (милдеттүү эмес)</label>
         <input id="group" type="text" maxlength="30" autocomplete="off">
-        <p class="lead" id="autoNote" hidden>Аты-жөнүңүз жана жыйынтыгыңыз тестти уюштуруучуга автоматтык түрдө жөнөтүлөт.</p>
+        <p class="lead" id="autoNote" hidden>Жыйынтыгыңыз тестти уюштуруучуга автоматтык түрдө жөнөтүлөт. Алдыңкы үч орундун аты-жөнү баарына көрүнөт.</p>
         <button class="btn" type="submit">Баштоо</button>
       </form>
-      <button class="btn alt" id="resume" type="button" hidden>Токтогон жерден улантуу</button>
+      <div id="unfinished" hidden>
+        <p><b id="who"></b>, тестиңиз аягына чыга элек.</p>
+        <button class="btn" id="resume" type="button">Токтогон жерден улантуу</button>
+      </div>
+      <div id="boardStart">
+        <div class="board" id="board" hidden>
+          <h3>Жеңүүчүлөр</h3>
+          <ol class="podium" id="podium"></ol>
+          <p class="lead" id="place" hidden></p>
+          <button class="btn alt" id="refresh" type="button">Тизмени жаңыртуу</button>
+        </div>
+      </div>
     </section>
 
     <section id="quiz" hidden>
@@ -151,12 +170,12 @@ h3{font-size:19px;margin:26px 0 8px}
       <p class="lead" id="endText"></p>
       <p class="sent" id="sent" role="status" hidden></p>
       <button class="btn" id="resend" type="button" hidden>Кайра жөнөтүү</button>
+      <div id="boardEnd"></div>
       <dl class="facts" id="facts"></dl>
       <h3>Темалар боюнча</h3>
       <dl class="facts" id="topics"></dl>
       <a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp аркылуу жөнөтүү</a>
       <button class="btn alt" id="share" type="button"></button>
-      <button class="btn alt" id="again" type="button">Кайра өтүү</button>
       <div id="review"></div>
     </section>
   </main>
@@ -166,10 +185,9 @@ h3{font-size:19px;margin:26px 0 8px}
 (function () {
   'use strict';
 
-  // Жыйынтыктарды автоматтык жөнөтүү (Google Forms). null болсо, WhatsApp баскычы гана иштейт.
-  // Мисалы: { url: 'https://docs.google.com/forms/d/e/.../formResponse',
-  //           name: 'entry.1', group: 'entry.2', score: 'entry.3', details: 'entry.4' }
-  var FORM = null;
+  // Жыйынтыктарды кабыл алган Google Apps Script дареги (google-script.gs).
+  // Бош болсо, автоматтык жөнөтүү жана жеңүүчүлөр тизмеси өчүк.
+  var SERVER = '';
 
   var TOPICS = [
     'Билим берүүнү өнүктүрүүнүн заманбап тенденциялары',
@@ -233,7 +251,7 @@ h3{font-size:19px;margin:26px 0 8px}
   ];
   var TOTAL = QUESTIONS.length;
   var PEAK = 7439; // Жеңиш чокусунун бийиктиги, м
-  var KEY = 'pedagogika-test-v2';
+  var KEY = 'pedagogika-test-v3';
   // Чокуга чыгуучу жолдун 11 чекити
   var PATH = [[24,128],[58,124],[92,126],[124,117],[150,104],[176,94],[200,80],[220,66],[240,52],[261,38],[278,24]];
 
@@ -256,7 +274,7 @@ h3{font-size:19px;margin:26px 0 8px}
     return a;
   }
 
-  // data: { name, group, tries, queue, run: { order, opts, answers, cur, start, end } }
+  // data: { name, group, run: { id, order, opts, answers, cur, start, end, sent } }
   // run.answers[суроонун номери] = тандалган варианттын номери
   var data = load(), run = null;
 
@@ -292,9 +310,9 @@ h3{font-size:19px;margin:26px 0 8px}
   function focusOn(el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
 
   function begin() {
-    data.tries = (data.tries || 0) + 1;
-    run = { order: shuffle(TOTAL), opts: QUESTIONS.map(function (q) { return shuffle(q.o.length); }),
-      answers: QUESTIONS.map(function () { return null; }), cur: 0, start: Date.now(), end: 0 };
+    if (data.run) return; // бир гана аракет
+    run = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), order: shuffle(TOTAL), opts: QUESTIONS.map(function (q) { return shuffle(q.o.length); }),
+      answers: QUESTIONS.map(function () { return null; }), cur: 0, start: Date.now(), end: 0, sent: false };
     data.run = run;
     save();
     climb(0);
@@ -339,15 +357,16 @@ h3{font-size:19px;margin:26px 0 8px}
     if (run.cur < TOTAL - 1) { run.cur++; save(); ask(); return; }
     if (!run.end) {
       run.end = Date.now();
-      if (FORM) { data.queue = data.queue || []; data.queue.push(payload()); }
       save();
     }
     finish();
   };
   $('backBtn').onclick = function () { if (run.cur > 0) { run.cur--; save(); ask(); } };
 
-  function time() {
-    var sec = Math.max(0, Math.round((run.end - run.start) / 1000)), m = Math.floor(sec / 60);
+  function seconds() { return Math.max(0, Math.round((run.end - run.start) / 1000)); }
+  function time(sec) {
+    if (sec == null) sec = seconds();
+    var m = Math.floor(sec / 60);
     return (m ? m + ' мүн ' : '') + (sec % 60) + ' сек';
   }
   function date() {
@@ -365,42 +384,66 @@ h3{font-size:19px;margin:26px 0 8px}
       'Жыйынтык: ' + score() + '/' + TOTAL + '\n' +
       topicLines() + '\n' +
       'Убактысы: ' + time() + '\n' +
-      'Аракет: ' + data.tries + '\n' +
       'Күнү: ' + date();
   }
 
-  // Автоматтык жөнөтүү: интернет үзүлсө, жыйынтык кезекте сакталып, кийин кайра жөнөтүлөт
+  // Автоматтык жөнөтүү: интернет үзүлсө, жыйынтык телефондо сакталып, кийин кайра жөнөтүлөт
   function payload() {
-    return { name: data.name, group: data.group || '-', score: score() + '/' + TOTAL,
-      details: topicLines() + '. Убактысы: ' + time() + '. Аракет: ' + data.tries + '. ' + date() };
+    return JSON.stringify({ id: run.id, name: data.name, group: data.group, score: score(), sec: seconds(), topics: topicLines(),
+      answers: QUESTIONS.map(function (q, i) { return (i + 1) + (run.answers[i] === 0 ? ' туура' : ' ката'); }).join(', ') });
+  }
+  // Content-Type коюлбайт: ансыз Apps Script браузерден түз жооп бере алат
+  function call(body) {
+    return fetch(SERVER, body ? { method: 'POST', body: body } : {}).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok) throw new Error('server');
+      return d;
+    });
   }
   var sending = false;
-  function flush() {
-    if (!FORM || sending || !data.queue || !data.queue.length) { status(); return; }
+  function send() {
+    if (!SERVER || sending || !run || !run.end) return;
     sending = true;
     status();
-    var p = data.queue[0];
-    var body = ['name', 'group', 'score', 'details'].map(function (k) {
-      return encodeURIComponent(FORM[k]) + '=' + encodeURIComponent(p[k]);
-    }).join('&');
-    fetch(FORM.url, { method: 'POST', mode: 'no-cors', body: body,
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }).then(function () {
-      data.queue.shift();
+    call(payload()).then(function (d) {
+      run.sent = true;
+      run.duplicate = d.duplicate;
       save();
       sending = false;
-      flush();
+      status();
+      board(d);
     }, function () { sending = false; status(); });
   }
   function status() {
-    if (!FORM) return;
-    var left = !!(data.queue && data.queue.length);
     $('sent').hidden = false;
-    $('resend').hidden = sending || !left;
-    $('sent').className = 'sent ' + (sending ? '' : left ? 'no' : 'yes');
-    text($('sent'), sending ? 'Жыйынтык жөнөтүлүүдө…' : left ? 'Жыйынтык жөнөтүлгөн жок. Интернетти текшериңиз.' : 'Жыйынтык жөнөтүлдү.');
+    $('resend').hidden = sending || run.sent;
+    $('sent').className = 'sent ' + (run.sent ? (run.duplicate ? 'no' : 'yes') : sending ? '' : 'no');
+    text($('sent'), run.sent ? (run.duplicate ? 'Бул аты-жөнү менен тест мурда тапшырылган. Биринчи жыйынтык гана эсептелет.' : 'Жыйынтык жөнөтүлдү.')
+      : sending ? 'Жыйынтык жөнөтүлүүдө…' : 'Жыйынтык жөнөтүлгөн жок. Интернетти текшериңиз.');
   }
-  $('resend').onclick = flush;
-  window.addEventListener('online', flush);
+  $('resend').onclick = send;
+  window.addEventListener('online', function () { if (run && !run.sent) send(); });
+
+  // Жеңүүчүлөр: балл көбү жогору, балл тең болсо, тез бүтүргөнү жогору
+  function board(d) {
+    var p = $('podium');
+    p.innerHTML = '';
+    [1, 0, 2].forEach(function (i) { // экранда: 2-, 1-, 3-орун
+      var w = d.top[i], li = make('li', 'p' + (i + 1));
+      li.appendChild(make('span', 'n', w ? w.name : '—'));
+      li.appendChild(make('span', 'r', w ? w.score + '/' + TOTAL + '\n' + time(w.sec) : ''));
+      li.appendChild(make('span', 'b', i + 1));
+      p.appendChild(li);
+    });
+    $('place').hidden = !d.place;
+    if (d.place) text($('place'), 'Сиздин ордуңуз: ' + d.place + '. Катышуучулар: ' + d.total + '.');
+    $('board').hidden = !d.top.length;
+  }
+  function refresh() {
+    if (!SERVER) return;
+    if (run && run.end) { send(); return; } // кайталап жөнөтүү жаңы жазуу кошпойт, ордуңузду жаңыртат
+    call().then(board, function () {});
+  }
+  $('refresh').onclick = refresh;
 
   function rows(id, list) {
     var f = $(id);
@@ -424,10 +467,10 @@ h3{font-size:19px;margin:26px 0 8px}
     text($('endTotal'), '/' + TOTAL);
     text($('endText'), s === TOTAL ? 'Бардык жооптор туура. Сиз Жеңиш чокусундасыз: ' + PEAK + ' м.'
       : 'Сиз ' + height(s) + ' м бийиктикке жеттиңиз. Чокуга чейин ' + (PEAK - height(s)) + ' м калды.');
-    rows('facts', [['Аты-жөнү', data.name], ['Тобу', data.group], ['Убактысы', time()], ['Аракет', data.tries], ['Күнү', date()]]);
+    rows('facts', [['Аты-жөнү', data.name], ['Тобу', data.group], ['Убактысы', time()], ['Күнү', date()]]);
     rows('topics', TOPICS.map(function (t, i) { return [t, topicScore(i)]; }));
     $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(report());
-    $('wa').className = FORM ? 'btn alt' : 'btn';
+    $('wa').className = SERVER ? 'btn alt' : 'btn';
     text($('share'), navigator.share ? 'Башка жол менен бөлүшүү' : 'Жыйынтыкты көчүрүү');
 
     var rv = $('review');
@@ -443,7 +486,8 @@ h3{font-size:19px;margin:26px 0 8px}
       rv.appendChild(d);
     });
     focusOn($('endTitle'));
-    flush();
+    $('boardEnd').appendChild($('board'));
+    send();
   }
 
   function copy() {
@@ -473,22 +517,24 @@ h3{font-size:19px;margin:26px 0 8px}
     if (!navigator.share) { copy(); return; }
     navigator.share({ text: report() }).catch(function (e) { if (!e || e.name !== 'AbortError') copy(); });
   };
-  $('again').onclick = begin;
-  $('resume').onclick = function () {
-    run = data.run;
-    if (run.end) finish(); else ask();
-  };
+  $('resume').onclick = function () { run = data.run; ask(); };
 
   // Баракча жаңырып кетсе, тест жоголбойт
   if (data.name) $('name').value = data.name;
   if (data.group) $('group').value = data.group;
-  if (data.run && data.run.order && data.run.order.length === TOTAL && data.run.answers) {
-    $('resume').hidden = false;
-    if (data.run.end) text($('resume'), 'Акыркы жыйынтыкты көрүү');
-  }
-  $('autoNote').hidden = !FORM;
+  $('autoNote').hidden = !SERVER;
   climb(0);
-  flush();
+  if (data.run && data.run.end) {
+    run = data.run;
+    finish();
+  } else {
+    if (data.run) {
+      $('form').hidden = true;
+      $('unfinished').hidden = false;
+      text($('who'), data.name);
+    }
+    refresh();
+  }
 })();
 </script>
 </body>
